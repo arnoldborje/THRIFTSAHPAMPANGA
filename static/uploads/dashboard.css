@@ -1,0 +1,81 @@
+body {
+    background: #f5f6fa;
+    font-family: "Segoe UI", sans-serif;
+}
+
+.brand-title {
+    text-align: center;
+    margin: 30px 0 10px;
+    font-size: 2.5rem;
+    font-weight: 800;
+}
+
+.brand-subtitle {
+    text-align: center;
+    color: #666;
+    margin-bottom: 30px;
+}
+
+/* ===== SUMMARY BOARDS ===== */
+.summary-board {
+    background: white;
+    border-radius: 18px;
+    padding: 25px;
+    text-align: center;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    transition: all 0.3s ease;
+}
+
+.summary-board:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 18px 40px rgba(0,0,0,0.15);
+}
+
+.summary-title {
+    font-size: 1.1rem;
+    color: #777;
+}
+
+.summary-value {
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+/* ===== SECTION ===== */
+.section {
+    margin-top: 50px;
+}
+
+.section-title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+/* ===== ITEM CARD ===== */
+.item-card {
+    background: white;
+    border-radius: 15px;
+    padding: 15px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    transition: all 0.3s ease;
+}
+
+.item-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+}
+
+.item-card img {
+    border-radius: 12px;
+    width: 100%;
+}
+
+.price {
+    font-weight: 700;
+}
+
+.profit {
+    color: #198754;
+    font-weight: 700;
+}

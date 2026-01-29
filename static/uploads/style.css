@@ -1,0 +1,33 @@
+.description {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 200px;
+    transition: all 0.3s ease;
+}
+
+.card:hover .description {
+    white-space: normal;
+    max-width: 100%;
+    background: #f8f8f8;
+    padding: 5px;
+    border-radius: 4px;
+}
+
+.grid { display: flex; flex-wrap: wrap; gap: 20px; }
+.card {
+    width: 220px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 10px;
+    transition: 0.3s;
+    background: white;
+}
+.card:hover {
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    transform: translateY(-5px);
+}
+img { width: 100%; border-radius: 6px; }
+.price { color: #ee4d2d; font-weight: bold; }
+.sale { background: #ee4d2d; color: white; border: none; padding: 6px; width: 100%; margin-top: 6px; cursor: pointer; }
+

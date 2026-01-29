@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add New Product</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 20px auto;
+            background-color: #f0f0f0;
+            color: #333;
+            padding: 0 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        label {
+            font-weight: bold;
+            color: #333;
+        }
+
+        input, textarea {
+            padding: 8px;
+            font-size: 14px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background-color: #f7f7f7;
+            color: #333;
+        }
+
+        input[type="file"] {
+            padding: 3px;
+        }
+
+        input[type="checkbox"] {
+            width: auto;
+        }
+
+        button {
+            padding: 10px;
+            background-color: #333;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background-color: #555;
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            color: #333;
+            text-decoration: none;
+        }
+
+        a:hover {
+            color: #ee4d2d;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Add New Product</h1>
+
+<form method="POST" action="{{ url_for('admin') }}" enctype="multipart/form-data">
+    <label for="name">Product Name:</label>
+    <input type="text" name="name" id="name" required>
+
+    <label for="description">Description:</label>
+    <textarea name="description" id="description" rows="4" required></textarea>
+
+    <label for="cost_price">Cost Price (₱):</label>
+    <input type="number" name="cost_price" id="cost_price" required>
+
+    <label for="selling_price">Selling Price (₱):</label>
+    <input type="number" name="selling_price" id="selling_price" required>
+
+    <label for="image">Product Image:</label>
+    <input type="file" name="image" id="image" accept="image/*" required>
+
+    <label class="on-sale">
+        <input type="checkbox" name="on_sale"> On Sale
+    </label>
+
+    <button type="submit">Add Product</button>
+</form>
+
+<a href="{{ url_for('admin') }}">Back to Admin Inventory</a>
+
+</body>
+</html>

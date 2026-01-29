@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Inventory</title>
+    <style>
+        /* General Styles */
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 20px auto;
+            padding: 0 20px;
+            background-color: #f0f0f0;
+            color: #333;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 36px;
+        }
+
+        /* Product Card */
+        .product-card { 
+            display: flex; 
+            flex-direction: row; 
+            align-items: flex-start;
+            background: #fff; 
+            border-radius: 10px; 
+            padding: 20px; 
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1); 
+            gap: 20px;
+        }
+        
+        .product-image { 
+            width: 180px; 
+            height: 180px; 
+            object-fit: cover; 
+            border-radius: 6px; 
+            cursor: pointer;
+            border: 1px solid #ccc;
+        }
+
+        .product-details { 
+            flex: 1; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 10px; 
+            color: #333;
+        }
+
+        .editable-section { 
+            display: none; 
+            flex-direction: column; 
+            gap: 10px; 
+            margin-top: 10px; 
+        }
+
+        input[type=text], input[type=number], textarea, select { 
+            padding: 8px; 
+            font-size: 14px; 
+            border: 1px solid #ccc; 
+            border-radius: 4px; 
+            width: 100%; 
+            background-color: #f7f7f7;
+            color: #333;
+        }
+
+        textarea { resize: vertical; }
+        
+        button { 
+            padding: 10px 16px; 
+            background-color: #333; 
+            color: white; 
+            border: none; 
+            cursor: pointer; 
+            border-radius: 4px; 
+            font-size: 16px; 
+            width: fit-content; 
+            transition: 0.3s;
+        }
+
+        button:hover { background-color: #555; }
+
+        label { font-weight: bold; color: #333; }
+
+        .on-sale { 
+            display: flex; 
+            align-items: center; 
+            gap: 5px; 
+            color: #333;
+        }
+
+        .totals { 
+            margin-top: 20px; 
+            font-weight: bold;
+            color: #333;
+        }
+
+        a { 
+            display: inline-block; 
+            margin-top: 20px; 
+            color: #333; 
+            text-decoration: none; 
+        }
+
+        a:hover { 
+            text-decoration: underline; 
+            color: #ee4d2d;
+        }
+
+        /* Sale Badge */
+        .sale-badge { 
+            position: absolute; 
+            top: 8px; 
+            left: 8px; 
+            background-color: #333; 
+            color: white; 
+            font-size: 10px; 
+            padding: 2px 5px; 
+            border-radius: 2px; 
+            font-weight: bold; 
+            text-transform: uppercase;
+        }
+    </style>
+    <script>
+        function toggleEdit(id){
+            const section = document.getElementById('edit-' + id);
+            section.style.display = section.style.display === 'flex' ? 'none' : 'flex';
+        }
+    </script>
+</head>
+<body>
+
+<h1>Admin Inventory</h1>
+
+{% for p in products %}
+<div class="product-card">
+    <img src="{{ url_for('static', filename='uploads/' + p.image) }}" class="product-image" onclick="toggleEdit({{ p.id }})">
+
+    <div class="product-details">
+        <strong>{{ p.name }}</strong>
+        <p>Status: {{ p.status }} | Selling Price: ₱{{ p.selling_price | int }}</p>
+
+        <div class="editable-section" id="edit-{{ p.id }}">
+            <form method="POST" action="{{ url_for('update_status') }}" enctype="multipart/form-data">
+                <input type="hidden" name="product_id" value="{{ p.id }}">
+
+                <label>Product Name:</label>
+                <input type="text" name="name" value="{{ p.name }}" required>
+
+                <label>Description:</label>
+                <textarea name="description" rows="3" required>{{ p.description }}</textarea>
+
+                <label>Cost Price (₱):</label>
+                <input type="number" name="cost_price" value="{{ p.cost_price | int }}" required>
+
+                <label>Selling Price (₱):</label>
+                <input type="number" name="selling_price" value="{{ p.selling_price | int }}" required>
+
+                <label>Status:</label>
+                <select name="status">
+                    <option value="AVAILABLE" {% if p.status == 'AVAILABLE' %}selected{% endif %}>AVAILABLE</option>
+                    <option value="HOLD" {% if p.status == 'HOLD' %}selected{% endif %}>HOLD</option>
+                    <option value="PAID" {% if p.status == 'PAID' %}selected{% endif %}>PAID</option>
+                    <option value="SOLD" {% if p.status == 'SOLD' %}selected{% endif %}>SOLD</option>
+                </select>
+
+                <div class="on-sale">
+                    <input type="checkbox" name="on_sale" value="1" {% if p.on_sale %}checked{% endif %}>
+                    <label>On Sale</label>
+                </div>
+
+                <label>Change Image:</label>
+                <input type="file" name="image" accept="image/*">
+
+                <button type="submit">Update Product</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<div class="totals">
+    <p>Total Cost of Sold Items: ₱{{ total_cost | int }}</p>
+    <p>Total Profit: ₱{{ total_profit | int }}</p>
+</div>
+
+<a href="{{ url_for('add_inventory') }}">Add New Product</a>
+
+</body>
+</html>

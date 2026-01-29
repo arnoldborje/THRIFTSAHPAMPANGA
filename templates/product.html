@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ product.name }} - Thrift SAH Pampanga</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;  /* Subtle gray background */
+            margin: 0;
+            padding: 20px;
+            color: #333;  /* Default dark text */
+        }
+
+        .container {
+            max-width: 350px;
+            margin: auto;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;  /* More space inside */
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);  /* Subtle shadow */
+            position: relative;
+        }
+
+        .product-image {
+            width: 100%;  /* Image takes full width of its container */
+            max-height: 600px;  /* Limit the height for image scaling */
+            object-fit: cover;
+            border-radius: 8px;
+            background: #f5f5f5;
+            transition: opacity 0.5s ease;  /* Smooth fade-in effect */
+        }
+
+        .name {
+            font-size: 28px;
+            font-weight: bold;
+            margin-top: 20px;
+            color: #222;  /* Dark text for the title */
+        }
+
+        .price {
+            color: #333;
+            font-size: 24px;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .previous-price {
+            color: #999;
+            font-size: 20px;
+            text-decoration: line-through;
+            margin-right: 10px;
+        }
+
+        .description {
+            margin-top: 25px;
+            font-size: 16px;
+            color: #555;  /* Slightly lighter gray text */
+            line-height: 1.6;
+        }
+
+        .status {
+            margin-top: 15px;
+            font-weight: bold;
+            color: #777;  /* Soft gray color */
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 10px 20px;
+            background-color: #333;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            text-align: center;
+            transition: background-color 0.3s;
+        }
+
+        .back-btn:hover {
+            background-color: #444;  /* Darker shade on hover */
+        }
+
+        /* Sale badge */
+        .sale-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background-color: #333;  /* Dark background for sale badge */
+            color: white;
+            font-weight: bold;
+            font-size: 13px;
+            padding: 5px 10px;
+            border-radius: 5px;
+            z-index: 20;
+        }
+
+        /* Fade effect for images */
+        .product-image {
+            opacity: 0;
+        }
+
+        .product-image.loaded {
+            opacity: 1;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    {% if product.on_sale %}
+        <div class="sale-badge">ON SALE</div>
+    {% endif %}
+
+    <!-- Image with fade-in effect -->
+    <img src="{{ url_for('static', filename='uploads/' + product.image) }}" class="product-image" onload="this.classList.add('loaded')">
+
+    <div class="name">{{ product.name }}</div>
+
+    <div class="price">
+        {% if product.on_sale and product.previous_price > 0 %}
+            <span class="previous-price">₱{{ product.previous_price | int }}</span>
+            <span class="current-price">₱{{ product.selling_price | int }}</span>
+        {% else %}
+            ₱{{ product.selling_price | int }}
+        {% endif %}
+    </div>
+
+    <div class="status">Status: {{ product.status }}</div>
+
+    <div class="description">{{ product.description }}</div>
+
+    <a href="{{ url_for('customer') }}" class="back-btn">Back to Shop</a>
+</div>
+
+</body>
+</html>

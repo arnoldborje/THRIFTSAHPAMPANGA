@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Thrift SAH Pampanga</title>
+    <style>
+        /* General Styles */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+            color: #222;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #111;
+        }
+
+        /* Search bar */
+        form {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        input[type="text"] {
+            width: 50%;
+            max-width: 400px;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #aaa;
+            font-size: 14px;
+            background: #fff;
+            color: #111;
+        }
+        label {
+            margin-left: 15px;
+            font-size: 14px;
+            color: #111;
+        }
+        button {
+            padding: 10px 16px;
+            background-color: #111;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-left: 5px;
+            transition: 0.2s;
+        }
+        button:hover {
+            background-color: #333;
+        }
+
+        /* Grid & Cards */
+        .grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .card {
+            width: 220px;
+            background: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.08);
+            transition: transform 0.3s, box-shadow 0.3s, opacity 0.5s;
+            cursor: pointer;
+            text-align: center;
+            position: relative;
+            opacity: 1;
+        }
+
+        .card.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.95);
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.12);
+        }
+
+        .card img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            cursor: pointer;
+        }
+
+        .card-body {
+            padding: 10px;
+        }
+
+        /* Text */
+        .name {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #111;
+            text-decoration: none;
+        }
+        .price {
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 5px;
+            color: #111;
+        }
+        .previous-price {
+            color: #999;
+            text-decoration: line-through;
+            margin-right: 6px;
+            font-size: 14px;
+        }
+        .current-price {
+            color: #111;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        /* Sale badge */
+        .sale-badge {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background-color: #111;
+            color: white;
+            font-size: 10px;
+            padding: 2px 5px;
+            border-radius: 2px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Thrift Shop Inventory</h1>
+
+<!-- Search Form with Sale Filter -->
+<form onsubmit="return false;">
+    <input type="text" id="searchInput" placeholder="Search thrift items...">
+    <label>
+        <input type="checkbox" id="saleFilter"> Show only "On Sale"
+    </label>
+</form>
+
+<div class="grid" id="productGrid">
+    {% for p in products %}
+        {% if p.status in ['AVAILABLE', 'HOLD'] %}
+            <div class="card" 
+                 data-name="{{ p.name | lower }}" 
+                 data-desc="{{ p.description | lower }}"
+                 data-onsale="{{ '1' if p.on_sale else '0' }}"
+                 data-status="{{ p.status | upper }}">
+                <a href="{{ url_for('product', product_id=p.id) }}">
+                    <div>
+                        {% if p.on_sale %}
+                            <div class="sale-badge">ON SALE</div>
+                        {% endif %}
+                        <img src="{{ url_for('static', filename='uploads/' + p.image) }}?v={{ p.id }}" 
+                             onload="this.style.opacity=1" style="opacity:0; transition: opacity 0.3s;">
+                    </div>
+                </a>
+                <div class="card-body">
+                    <div class="name">{{ p.name }}</div>
+                    <div class="price">
+                        {% if p.on_sale and p.previous_price > 0 %}
+                            <span class="previous-price">₱{{ p.previous_price | int }}</span>
+                            <span class="current-price">₱{{ p.selling_price | int }}</span>
+                        {% else %}
+                            ₱{{ p.selling_price | int }}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    {% endfor %}
+</div>
+
+<script>
+// Sort "On Sale" items first
+function sortProducts() {
+    let cards = Array.from(document.querySelectorAll('.card'));
+    cards.sort((a, b) => {
+        let onSaleA = a.dataset.onsale === "1";
+        let onSaleB = b.dataset.onsale === "1";
+        return (onSaleA === onSaleB) ? 0 : (onSaleA ? -1 : 1);
+    });
+    let grid = document.getElementById('productGrid');
+    grid.innerHTML = '';
+    cards.forEach(card => grid.appendChild(card));
+}
+
+// Search and filter function
+function searchItems() {
+    let filter = document.getElementById('searchInput').value.toLowerCase();
+    let saleOnly = document.getElementById('saleFilter').checked;
+    let cards = document.querySelectorAll('.card');
+
+    cards.forEach(card => {
+        let name = card.dataset.name;
+        let desc = card.dataset.desc;
+        let onSale = card.dataset.onsale === "1";
+        let status = card.dataset.status;
+
+        // Only show AVAILABLE or HOLD
+        if ((status === "AVAILABLE" || status === "HOLD") &&
+            (name.includes(filter) || desc.includes(filter)) &&
+            (!saleOnly || onSale)) {
+            card.classList.remove('hidden'); // fade in
+            setTimeout(() => card.style.display = 'block', 10);
+        } else {
+            card.classList.add('hidden'); // fade out
+            setTimeout(() => card.style.display = 'none', 300);
+        }
+    });
+
+    sortProducts();
+}
+
+// Event listeners
+document.getElementById('searchInput').addEventListener('keyup', searchItems);
+document.getElementById('saleFilter').addEventListener('change', searchItems);
+
+// Initial sort
+window.onload = searchItems;
+
+// Live update polling
+function renderProducts(products) {
+    const grid = document.getElementById('productGrid');
+    const productNames = products.map(p => p.name.toLowerCase());
+
+    // Remove cards that are no longer in AVAILABLE/HOLD
+    Array.from(grid.children).forEach(card => {
+        const name = card.dataset.name;
+        const product = products.find(p => p.name.toLowerCase() === name);
+
+        // If product no longer exists or is PAID/SOLD, fade out and remove
+        if (!product || product.status.toUpperCase() === "PAID" || product.status.toUpperCase() === "SOLD") {
+            card.classList.add('hidden');
+            setTimeout(() => card.remove(), 300); // fade out then remove
+        }
+    });
+
+    // Add or update products
+    products.forEach(p => {
+        if (p.status.toUpperCase() === "PAID" || p.status.toUpperCase() === "SOLD") return;
+
+        let existingCard = grid.querySelector(`[data-name='${p.name.toLowerCase()}']`);
+
+        if (!existingCard) {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.dataset.name = p.name.toLowerCase();
+            card.dataset.desc = p.description.toLowerCase();
+            card.dataset.onsale = p.on_sale ? "1" : "0";
+            card.dataset.status = p.status.toUpperCase();
+
+            let onSaleBadge = p.on_sale ? `<div class="sale-badge">ON SALE</div>` : '';
+            let priceHtml = p.on_sale && p.previous_price > 0
+                ? `<span class="previous-price">₱${parseInt(p.previous_price)}</span>
+                   <span class="current-price">₱${parseInt(p.selling_price)}</span>`
+                : `₱${parseInt(p.selling_price)}`;
+
+            card.innerHTML = `
+                <a href="/product/${p.id}">
+                    <div>
+                        ${onSaleBadge}
+                        <img src="/static/uploads/${p.image}?v=${p.id}"
+                             onload="this.style.opacity=1" style="opacity:0; transition: opacity 0.3s;">
+                    </div>
+                </a>
+                <div class="card-body">
+                    <div class="name">${p.name}</div>
+                    <div class="price">${priceHtml}</div>
+                </div>
+            `;
+
+            grid.appendChild(card);
+        } else {
+            // Update existing card's status and prices if changed
+            existingCard.dataset.status = p.status.toUpperCase();
+            existingCard.dataset.onsale = p.on_sale ? "1" : "0";
+
+            let priceDiv = existingCard.querySelector('.price');
+            priceDiv.innerHTML = p.on_sale && p.previous_price > 0
+                ? `<span class="previous-price">₱${parseInt(p.previous_price)}</span>
+                   <span class="current-price">₱${parseInt(p.selling_price)}</span>`
+                : `₱${parseInt(p.selling_price)}`;
+
+            // Add/remove sale badge
+            let badge = existingCard.querySelector('.sale-badge');
+            if (p.on_sale && !badge) {
+                const div = document.createElement('div');
+                div.className = 'sale-badge';
+                div.innerText = 'ON SALE';
+                existingCard.querySelector('a div').prepend(div);
+            } else if (!p.on_sale && badge) {
+                badge.remove();
+            }
+        }
+    });
+
+    searchItems(); // Apply filters after live update
+}
+
+
+// Poll server every 5 seconds
+setInterval(() => {
+    fetch('/get_products')
+        .then(res => res.json())
+        .then(data => renderProducts(data))
+        .catch(err => console.error('Error fetching products:', err));
+}, 5000);
+
+</script>
+
+</body>
+</html>
